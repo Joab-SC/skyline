@@ -29,17 +29,28 @@ If the wrapper lacks execute permission on macOS or Linux, run `chmod +x gradlew
 - **Try a search.** The seed schedule includes Bogotá (`BOG`) to Cartagena (`CTG`) on December 15, 2026. This request searches for one passenger and returns flight IDs you can use to create a booking. [Run the sample search](http://localhost:8080/api/flights?origin=BOG&destination=CTG&departureDay=2026-12-15&passengers=1)
 - **Inspect the demo database.** Use JDBC URL `jdbc:h2:mem:skylinedb`, username `sa` and an empty password. The project also includes MariaDB and PostgreSQL profiles. [Local H2 console](http://localhost:8080/h2-console)
 
-### Demo accounts and roles
+## Demo accounts
 
-| Email | Demo password | Role | What to try |
+The application creates these accounts at startup in `InitialUsers.java`. Sign in with `POST /api/auth/login`, using the email as `username` and the demo password as `password`. The passwords are for local development. New accounts require at least eight characters, one uppercase letter and one digit.
+
+| Email | Demo password | Role | Airline |
 | --- | --- | --- | --- |
-| `customer1@skyline.com` | `customer123` | `CUSTOMER` | Book a flight and view it in the customer's booking history. |
-| `seller1@skyline.com` | `seller123` | `AIRLINE_SELLER` | Register aircraft, schedule legs and manage extras for Avianca. |
-| `airline1@skyline.com` | `airline123` | `AIRLINE_ADMIN` | Manage Avianca's inventory and register its sellers. |
-| `airline2@skyline.com` | `airline123` | `AIRLINE_ADMIN` | Manage Wingo's inventory and sellers. |
-| `admin@skyline.com` | `admin123` | `ADMIN` | Create airlines, register their administrators and view the fleet ranking. |
+| `admin@skyline.com` | `admin123` | `ADMIN` | — |
+| `airline1@skyline.com` | `airline123` | `AIRLINE_ADMIN` | Avianca (`airline-avianca`) |
+| `airline2@skyline.com` | `airline123` | `AIRLINE_ADMIN` | Wingo (`airline-wingo`) |
+| `seller1@skyline.com` | `seller123` | `AIRLINE_SELLER` | Avianca (`airline-avianca`) |
+| `customer1@skyline.com` | `customer123` | `CUSTOMER` | — |
 
-Guests can complete checkout. Signing in as a customer before creating the booking links it to that account. For airline staff, the API takes the airline ID from the JWT. The two seeded airline IDs are `airline-avianca` and `airline-wingo`. The demo passwords are development fixtures. New registrations require at least eight characters, one uppercase letter and one digit.
+### Roles
+
+| Role | Who it represents | What they can do |
+| --- | --- | --- |
+| `ADMIN` | Platform administrator | Create airlines, register airline administrators and view the fleet ranking. |
+| `AIRLINE_ADMIN` | Airline administrator | Manage their airline's aircraft, scheduled legs and extra services, and register its sellers. |
+| `AIRLINE_SELLER` | Airline seller | Manage their airline's aircraft, scheduled legs and extra services. |
+| `CUSTOMER` | Traveler with an account | Use guest checkout features and view bookings linked to their account with `GET /api/bookings/mine`. |
+
+Guests can complete checkout without an account. A booking created while signed in as a customer is linked to that account. For airline staff, the JWT determines which airline they can manage.
 
 ## Main features
 
