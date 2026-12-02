@@ -151,32 +151,66 @@ The design documents explain the vocabulary, aggregate boundaries and individual
 | Get a booking with each passenger's seats | GET | `/api/bookings/{id}` | Public |
 | List the signed-in customer's bookings | GET | `/api/bookings/mine` | `CUSTOMER` |
 
-## Assignment evidence
+## Advanced backend tests
 
 ### 1. Testing a protected endpoint
 
+**Which endpoint did we choose, and why is it restricted to platform administrators?**
+
 We chose `GET /api/airlines/top`. This route is protected because it is used to analyze all the airlines registered on the platform. That makes it an action for the platform administrator rather than for an individual user or seller.
+
+**Which three access cases did we test, and what status did each return?**
 
 We ran three tests. A request without a token returns 401, a request with the wrong role (`CUSTOMER`) returns 403, and a request with the correct role returns 200.
 
+**What is the difference between a 401 and a 403?**
+
 A 401 means *Unauthorized*. The server could not validate the token, whether because the user does not exist, the token has expired or the token itself is invalid. A 403 means *Forbidden*. The server validated the token and recognized the user, but the user's role does not have permission to access the requested route.
+
+**How does Spring Security Test’s `jwt()` help us test permissions?**
 
 Spring Security Test is a library that provides tools for testing code that uses Spring Security. Here we use `jwt()` to skip generating and validating a token. We can specify that an authenticated user with particular roles made the request and use that to test the permissions for each endpoint.
 
+**Why did we use `@SpringBootTest` with `@AutoConfigureMockMvc` for this endpoint?**
+
 We need both `@SpringBootTest` and `@AutoConfigureMockMvc`. The first starts the application with its beans and security rules. The second lets us send simulated HTTP requests through that application context. With `@WebMvcTest` alone, our controller test would load the web layer without our configured security beans.
 
+**Why do we pass role names without a prefix?**
+
 The roles have no prefix because we deliberately removed it with `authorities.setAuthorityPrefix("");` in `JwtConfig`.
+
+**What was hardest to understand about testing JWT authorization?**
 
 The hardest part for us was understanding how `jwt()` bypasses token validation to simulate a user with roles, and how to configure the claims and authorities in `JwtConfig` and `JwtTokenProvider`.
 
 ### 2. Comparing `@DataJpaTest` and `@SpringBootTest`
 
+**What does each annotation load, and why did our JPA tests need `@Import`?**
+
 `@SpringBootTest` starts the entire application, including the controllers, use cases, repositories and H2 database. We used it in `AirlineRepositoryJpaTest` and `AircraftRepositoryJpaTest` because we needed to save an entity and retrieve it to see whether its data and value objects came back unchanged. `@DataJpaTest` loads only the persistence layer (entities, `JpaRepository` and H2), which makes it faster. It also rolls back each test automatically when it finishes. Since it does not load our own classes, we had to bring in the adapter and mappers with `@Import` in `AirlineRepositoryDataJpaTest`, `AircraftRepositoryDataJpaTest` and `AirlineRankingDataJpaTest`. If one is missing, the test fails with “No qualifying bean”.
 
-In Spring Boot 4, `@DataJpaTest` moved to a different package. The correct import is `org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest`, and it requires the `spring-boot-starter-data-jpa-test` dependency in `build.gradle`. By default, `@DataJpaTest` creates a separate in-memory H2 database. To test against the database configured in `application.properties`, we would need `@AutoConfigureTestDatabase(replace = Replace.NONE)`. We kept the default behavior because we already use H2. The ranking test gave us the most trouble. Our `data.sql` contained the aircraft IDs for each airline, but the aircraft records themselves were missing. Since the query joins the `aircrafts` table, those records had to exist or the result would be empty. We added them using the existing IDs.
+**Which import and test dependency did we need in Spring Boot 4?**
+
+In Spring Boot 4, `@DataJpaTest` moved to a different package. The correct import is `org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest`, and it requires the `spring-boot-starter-data-jpa-test` dependency in `build.gradle`.
+
+**Which database did the JPA tests use, and how could we change it?**
+
+By default, `@DataJpaTest` creates a separate in-memory H2 database. To test against the database configured in `application.properties`, we would need `@AutoConfigureTestDatabase(replace = Replace.NONE)`. We kept the default behavior because we already use H2.
+
+**Why did the fleet ranking test need more seed data?**
+
+The ranking test gave us the most trouble. Our `data.sql` contained the aircraft IDs for each airline, but the aircraft records themselves were missing. Since the query joins the `aircrafts` table, those records had to exist or the result would be empty. We added them using the existing IDs.
 
 ### 3. Integration testing
 
+**How does our integration test exercise the request from the controller through to H2?**
+
 An integration test exercises the real system without mocking any of its components. In `CreateExtraServiceIntegrationTest`, we send a `POST /api/extra_services` request with MockMvc. The request passes through the controller, the use case and the JPA repository and reaches H2, without any `@MockitoBean`. Because the endpoint is protected, the test generates a real token for a Wingo user with `JwtTokenProvider` and sends it in the `Authorization` header, so the request also passes through security. There is a second case. With an `ADMIN` token, the endpoint returns 403 because only airline users (`AIRLINE_ADMIN` or `AIRLINE_SELLER`) can create extra services. After the 201 response, we look up the airline in the repository and check that the extra service was saved.
 
-A unit test exercises one class and uses Mockito to mock everything that class uses. That makes it fast, but it cannot guarantee that the pieces work together. An integration test can detect problems between layers, such as an incorrect JPA mapping, a bean that fails to get injected or JSON fields with different names. Since the integration test is slower and depends on `data.sql`, it makes sense to keep just a few of these tests for the most important flows. What we found hardest was checking equality between objects without having their ID on hand because it is generated as a UUID, and understanding `@Autowired`, which we later learned injects beans automatically.
+**How does this differ from a unit test, and when is the extra cost worthwhile?**
+
+A unit test exercises one class and uses Mockito to mock everything that class uses. That makes it fast, but it cannot guarantee that the pieces work together. An integration test can detect problems between layers, such as an incorrect JPA mapping, a bean that fails to get injected or JSON fields with different names. Since the integration test is slower and depends on `data.sql`, it makes sense to keep just a few of these tests for the most important flows.
+
+**What was hardest about verifying the saved service and understanding dependency injection?**
+
+What we found hardest was checking equality between objects without having their ID on hand because it is generated as a UUID, and understanding `@Autowired`, which we later learned injects beans automatically.
