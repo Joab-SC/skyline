@@ -2,12 +2,9 @@
 
 Skyline is a flight booking platform. Airlines publish aircraft, scheduled flight legs and optional services. Travelers compare direct and connecting flights, choose seats and luggage, and pay for a one-way or round-trip booking. Guests can book without an account, and registered customers can return to their booking history. Airline staff manage their own inventory, while platform administrators register airlines and compare their fleets. This repository contains the Java 21 and Spring Boot REST API. The companion application provides the booking screens and staff dashboards. [Skyline Web](https://github.com/LauraDuarte720/skyline-web)
 
-## Team contributions
+## Team
 
-Laura and Joab built Skyline across both repositories, from the rules for connecting flights and holding seats to the screens travelers and airline staff use. Their work covers the booking lifecycle, airline operations, access control, persistence and testing.
-
-- **Laura Camila Duarte Quiceno** built the graph traversal for flight search, outbound and return flight selection, passenger registration and seat assignment. She implemented cancellation and expiration so unused seats return to inventory, exposed booking and airline operations through REST, and tested the controllers and aircraft persistence. In Angular, she built the passenger and baggage forms, customer account pages and staff dashboards.
-- **Joab Leandro Suárez Correa** implemented the flight search filters and cache, luggage and extra-service pricing, payment attempts and the simulated gateway. He built JPA adapters for airlines, legs, flights and bookings, added JWT authentication and airline-scoped permissions, and packaged the API for deployment. In Angular, he connected itinerary selection, the cabin seat map and payment confirmation to those services.
+Joab Leandro Suárez Correa and Laura Camila Duarte Quiceno built Skyline together across the Spring Boot API and [Angular frontend](https://github.com/LauraDuarte720/skyline-web). We worked together across the domain model, flight search and booking workflows, airline operations, REST endpoints, access controls, persistence, tests, and deployment.
 
 ## Run locally
 
@@ -29,17 +26,9 @@ If the wrapper lacks execute permission on macOS or Linux, run `chmod +x gradlew
 - **Try a search.** The seed schedule includes Bogotá (`BOG`) to Cartagena (`CTG`) on December 15, 2026. This request searches for one passenger and returns flight IDs you can use to create a booking. [Run the sample search](http://localhost:8080/api/flights?origin=BOG&destination=CTG&departureDay=2026-12-15&passengers=1)
 - **Inspect the demo database.** Use JDBC URL `jdbc:h2:mem:skylinedb`, username `sa` and an empty password. The project also includes MariaDB and PostgreSQL profiles. [Local H2 console](http://localhost:8080/h2-console)
 
-## Demo accounts
+## Local sign-in
 
-The application creates these accounts at startup in `InitialUsers.java`. Sign in with `POST /api/auth/login`, using the email as `username` and the demo password as `password`. The passwords are for local development. New accounts require at least eight characters, one uppercase letter and one digit.
-
-| Email | Demo password | Role | Airline |
-| --- | --- | --- | --- |
-| `admin@skyline.com` | `admin123` | `ADMIN` | — |
-| `airline1@skyline.com` | `airline123` | `AIRLINE_ADMIN` | Avianca (`airline-avianca`) |
-| `airline2@skyline.com` | `airline123` | `AIRLINE_ADMIN` | Wingo (`airline-wingo`) |
-| `seller1@skyline.com` | `seller123` | `AIRLINE_SELLER` | Avianca (`airline-avianca`) |
-| `customer1@skyline.com` | `customer123` | `CUSTOMER` | — |
+The local application seeds accounts for the roles below. Guests can search and book without signing in. For local development, configure the demo fixtures for the roles you plan to test before using `POST /api/auth/login`.
 
 ### Roles
 
