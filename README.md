@@ -4,10 +4,7 @@ Skyline is a flight booking platform. Airlines publish aircraft, scheduled fligh
 
 ## Team contributions
 
-Laura and Joab built Skyline across both repositories, from the rules for connecting flights and holding seats to the screens travelers and airline staff use. Their work covers the booking lifecycle, airline operations, access control, persistence and testing.
-
-- **Laura Camila Duarte Quiceno** built the graph traversal for flight search, outbound and return flight selection, passenger registration and seat assignment. She implemented cancellation and expiration so unused seats return to inventory, exposed booking and airline operations through REST, and tested the controllers and aircraft persistence. In Angular, she built the passenger and baggage forms, customer account pages and staff dashboards.
-- **Joab Leandro Suárez Correa** implemented the flight search filters and cache, luggage and extra-service pricing, payment attempts and the simulated gateway. He built JPA adapters for airlines, legs, flights and bookings, added JWT authentication and airline-scoped permissions, and packaged the API for deployment. In Angular, he connected itinerary selection, the cabin seat map and payment confirmation to those services.
+Skyline was built jointly by Laura Camila Duarte Quiceno and Joab Leandro Suárez Correa.
 
 ## Run locally
 
